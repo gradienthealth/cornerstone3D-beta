@@ -1,5 +1,6 @@
 import type { ByteArray } from 'dicom-parser';
 import type { Types } from '@cornerstonejs/core';
+import unpackBinaryFrame from '../../imageLoader/wadouri/unpackBinaryFrame';
 
 async function decodeLittleEndian(
   imageFrame: Types.IImageFrame,
@@ -23,8 +24,16 @@ async function decodeLittleEndian(
     } else {
       imageFrame.pixelData = new Int16Array(arrayBuffer, offset, length / 2);
     }
-  } else if (imageFrame.bitsAllocated === 8 || imageFrame.bitsAllocated === 1) {
+  } else if (imageFrame.bitsAllocated === 8) {
     imageFrame.pixelData = pixelData;
+  } else if (imageFrame.bitsAllocated === 1) {
+    // WADO-RS frames arrive still packed eight pixels to a byte; the WADO-URI
+    // loader has already unpacked them to one byte per pixel.
+    const numPixels = imageFrame.rows * imageFrame.columns;
+    imageFrame.pixelData =
+      length < numPixels
+        ? unpackBinaryFrame(pixelData, 0, numPixels)
+        : pixelData;
   } else if (imageFrame.bitsAllocated === 32) {
     // if pixel data is not aligned on even boundary, shift it
     if (offset % 2) {
