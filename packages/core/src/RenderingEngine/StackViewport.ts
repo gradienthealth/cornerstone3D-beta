@@ -1483,8 +1483,19 @@ class StackViewport extends Viewport {
     const isSigmoidTFun =
       this.VOILUTFunction === VOILUTFunctionType.SAMPLED_SIGMOID;
 
+    // A cfun built from a zero-width range (e.g. a flat image, or a stored
+    // window width of 1) has a single node, since both points share an x.
+    // Rescaling it would divide by zero, so build a new one instead.
+    const [cfunLower, cfunUpper] = transferFunction?.getRange() ?? [];
+    const isCollapsedTFun = !(cfunUpper > cfunLower);
+
     // use the old cfun if it exists for linear case
-    if (isSigmoidTFun || !transferFunction || forceRecreateLUTFunction) {
+    if (
+      isSigmoidTFun ||
+      !transferFunction ||
+      forceRecreateLUTFunction ||
+      isCollapsedTFun
+    ) {
       const transferFunctionCreator = isSigmoidTFun
         ? createSigmoidRGBTransferFunction
         : createLinearRGBTransferFunction;
