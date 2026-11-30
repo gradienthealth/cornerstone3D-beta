@@ -110,12 +110,9 @@ module.exports = function (config) {
       type: 'html',
       dir: 'coverage/',
     },
-    // Some WADO-URI codec cases block the browser for tens of seconds on CI
-    // runners, which silences both test messages and socket pings. Jasmine's
-    // per-test timeout still catches a test that hangs.
-    browserNoActivityTimeout: 60000,
-    browserDisconnectTimeout: 60000,
-    pingTimeout: 60000,
+    // The default of 2 seconds is a bit short for some tests
+    browserNoActivityTimeout: 6000,
+    browserDisconnectTimeout: 6000,
 
     /*webpackMiddleware: {
       noInfo: true
