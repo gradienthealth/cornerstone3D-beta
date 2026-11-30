@@ -151,7 +151,8 @@ describe('dicomImageLoader - WADO-URI', () => {
 
     expect(onprogressSpy).toHaveBeenCalled();
 
-    expect(onreadystatechangeSpy).toHaveBeenCalledTimes(3);
+    // Chrome fires readystatechange once per received chunk while LOADING.
+    expect(onreadystatechangeSpy.calls.count()).toBeGreaterThanOrEqual(3);
     expect(onreadystatechangeSpy.calls.argsFor(0)).toEqual([
       jasmine.any(Event),
       expectedLoaderParams,
