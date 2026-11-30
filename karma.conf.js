@@ -111,7 +111,9 @@ module.exports = function (config) {
       dir: 'coverage/',
     },
     // The default of 2 seconds is a bit short for some tests
-    browserNoActivityTimeout: 6000,
+    // WADO-URI cases can go several seconds between messages while a codec
+    // decodes; Jasmine's per-test timeout still catches a hung test.
+    browserNoActivityTimeout: 60000,
     browserDisconnectTimeout: 6000,
 
     /*webpackMiddleware: {
