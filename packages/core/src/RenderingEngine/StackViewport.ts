@@ -1483,14 +1483,40 @@ class StackViewport extends Viewport {
     const isSigmoidTFun =
       this.VOILUTFunction === VOILUTFunctionType.SAMPLED_SIGMOID;
 
+    // A cfun built from a zero-width range (e.g. a flat image, or a stored
+    // window width of 1) has a single node, since both points share an x, and
+    // rescaling it later divides by zero. Build such a range as a near-step at
+    // its lower bound instead: DICOM's linear function with a width of 1 is a
+    // threshold there. this.voiRange keeps the range as given, so callers can
+    // still tell it was degenerate.
+    const cfunRange =
+      voiRangeToUse.upper > voiRangeToUse.lower
+        ? voiRangeToUse
+        : {
+            lower: voiRangeToUse.lower,
+            upper:
+              voiRangeToUse.lower +
+              Math.max(Math.abs(voiRangeToUse.lower), 1) * 1e-6,
+          };
+
+    // A cfun collapsed before this rule existed, or by another path, is
+    // rebuilt rather than rescaled.
+    const [cfunLower, cfunUpper] = transferFunction?.getRange() ?? [];
+    const isCollapsedTFun = !(cfunUpper > cfunLower);
+
     // use the old cfun if it exists for linear case
-    if (isSigmoidTFun || !transferFunction || forceRecreateLUTFunction) {
+    if (
+      isSigmoidTFun ||
+      !transferFunction ||
+      forceRecreateLUTFunction ||
+      isCollapsedTFun
+    ) {
       const transferFunctionCreator = isSigmoidTFun
         ? createSigmoidRGBTransferFunction
         : createLinearRGBTransferFunction;
 
       transferFunction = transferFunctionCreator(
-        voiRangeToUse
+        cfunRange
       ) as vtkColorTransferFunction;
 
       if (this.invert) {
@@ -1504,7 +1530,7 @@ class StackViewport extends Viewport {
 
     if (!isSigmoidTFun) {
       // @ts-ignore vtk type error
-      transferFunction.setRange(voiRangeToUse.lower, voiRangeToUse.upper);
+      transferFunction.setRange(cfunRange.lower, cfunRange.upper);
     }
 
     this.voiRange = voiRangeToUse;

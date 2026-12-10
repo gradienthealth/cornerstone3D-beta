@@ -171,6 +171,9 @@ async function decodeAsync(compressedImageFrame: ByteArray, imageInfo) {
     encodeOptions,
     ...encodeOptions,
     ...encodedImageInfo,
+    // OpenJPH returns colour samples interleaved, whatever the header's
+    // PlanarConfiguration says.
+    planarConfiguration: 0,
   };
 }
 

@@ -145,6 +145,9 @@ async function decodeAsync(
     encodeOptions,
     ...encodeOptions,
     ...encodedImageInfo,
+    // OpenJPEG returns colour samples interleaved, whatever the header's
+    // PlanarConfiguration says.
+    planarConfiguration: 0,
   };
 }
 
